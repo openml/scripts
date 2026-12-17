@@ -13,13 +13,13 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "boto3==1.44.3",
-    "boto3-stubs~=1.44.3",
+    "boto3==1.45.1",
     "loguru==0.8.0",
+    "openml==0.15.1",
     "python-dotenv==1.2.4",
 ]
 
 [project.optional-dependencies]
 dev = [
-    "boto3-stubs[s3]==1.44.3"
+    "types_boto3[s3]==1.44.6",
 ]

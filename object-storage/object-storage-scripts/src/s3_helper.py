@@ -5,6 +5,7 @@ from functools import partial
 from urllib.parse import urlparse, urlunparse
 
 import urllib3
+from botocore import UNSIGNED
 from botocore.config import Config
 from botocore.exceptions import ClientError
 from dotenv import load_dotenv
@@ -37,12 +38,21 @@ def create_s3_client() -> "S3Client":
     if not verify:
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
     logger.info(f"Creating S3 client with server {server} and verify {verify}")
+    access_key = os.environ.get("S3_ACCESS_KEY")
+    secret_key = os.environ.get("S3_SECRET_KEY")
     client =  boto3.client(
         's3',
         endpoint_url=server,
-        aws_access_key_id=os.environ["S3_ACCESS_KEY"],
-        aws_secret_access_key=os.environ["S3_SECRET_KEY"],
-        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
+        config=Config(
+            signature_version="s3v4" if secret_key is not None else UNSIGNED,
+            s3={"addressing_style": "path"},
+            retries={
+                "total_max_attempts": 3,
+                "mode": "standard",
+            },
+        ),
         verify=verify,
     )
     subpath = os.environ.get("S3_SUBPATH")
@@ -53,6 +63,7 @@ def create_s3_client() -> "S3Client":
 
 def file_exists(client: "S3Client", bucket_name: str, file_path: str) -> bool:
     try:
+        logger.debug(f"Checking bucket {bucket_name} file_path {file_path}")
         client.head_object(Bucket=bucket_name, Key=file_path)
         return True
     except ClientError as e:
