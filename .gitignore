@@ -14,3 +14,6 @@ rag_pipeline/data/
 rag_pipeline/data/*
 
 .idea
+
+data
+output
