@@ -1,11 +1,10 @@
-# Back-up the object-storage
+# Object Storage scripts
 
 ## Development
 Installing dependencies:
 ```bash
-python3 -m venv venv
+uv venv --python 3.14
 source venv/bin/activate
 
-python -m pip install uv
-uv pip install -e ".[dev]"
+uv sync --extra dev
 ```
